@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منتجاتنا - لمسة أناقة</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="products.html" class="active">المنتجات</a></li>
+            <li><a href="about.html">من نحن</a></li>
+            <li><a href="contact.html">اتصل بنا</a></li>
+            <li><a href="gallery.html">معرض الصور</a></li>
+        </ul>
+    </nav>
+
+    <h1>قائمة المنتجات والأسعار</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>اسم المنتج</th>
+                <th>السعر</th>
+                <th>الحالة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>قميص رجالي (قطن 100%)</td>
+                <td>25$</td>
+                <td><span style="color: green;">متوفر</span></td>
+            </tr>
+            <tr>
+                <td>فستان نسائي</td>
+                <td>40$</td>
+                <td><span style="color: var(--accent-color); font-weight: bold;">جديد</span></td>
+            </tr>
+            <tr>
+                <td>جاكيت شتوي</td>
+                <td>60$</td>
+                <td>متوفر</td>
+            </tr>
+            <tr>
+                <td>بجامة</td>
+                <td>55$</td>
+                <td>متوفر</td>
+            </tr>
+            <tr>
+                <td>بدلة نسائي</td>
+                <td>70$</td>
+                <td><span style="color: var(--accent-color); font-weight: bold;">جديد</span></td>
+            </tr>
+            <tr>
+                <td>شورت أطفال</td>
+                <td>45$</td>
+                <td>متوفر</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr style="width: 80%; margin: 40px auto; border: 0; border-top: 1px solid #ddd;">
+
+    <h2>اطلب الآن</h2>
+    <form>
+        <label for="name">الاسم الثلاثي:</label>
+        <input type="text" id="name" name="name" required placeholder="أدخل اسمك هنا...">
+
+        <label for="product">اختر المنتج:</label>
+        <select id="product" name="product">
+            <option value="قميص">قميص رجالي</option>
+            <option value="فستان">فستان نسائي</option>
+            <option value="جاكيت">جاكيت شتوي</option>
+            <option value="بجامة">بجامة</option>
+            <option value="بدلة">بدلة نسائي</option>
+            <option value="شورت">شورت أطفال</option>
+        </select>
+
+        <label for="notes">ملاحظات إضافية:</label>
+        <textarea id="notes" rows="4"></textarea>
+
+        <input type="submit" value="إرسال الطلب">
+    </form>
+
+    <footer>
+        <p>حقوق النشر © محل لمسة أناقة 2025</p>
+    </footer>
+
+</body>
+</html>

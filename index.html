@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محل لمسة أناقة - الرئيسية</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="index.html" class="active">الرئيسية</a></li>
+            <li><a href="products.html">المنتجات</a></li>
+            <li><a href="about.html">من نحن</a></li>
+            <li><a href="contact.html">اتصل بنا</a></li>
+            <li><a href="gallery.html">معرض الصور</a></li>
+        </ul>
+    </nav>
+
+    <header style="text-align: center; padding: 50px 20px;">
+        <h1>مرحبًا بكم في محل لمسة أناقة</h1>
+        <p>أفضل الملابس لجميع الأعمار مع <strong>عروض مميزة</strong> وجودة لا تضاهى.</p>
+        <button onclick="changeBackground('#e6f7ff')" style="max-width: 200px; margin-top: 20px;">تغيير لون الخلفية</button>
+    </header>
+
+    <section style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; padding: 20px;">
+        <div class="media-container" style="text-align: center;">
+            <h3>شاهد أحدث العروض</h3>
+            <video controls width="500" style="border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <source src="promo.mp4" type="video/mp4">
+                المتصفح لا يدعم تشغيل الفيديو
+            </video>
+        </div>
+
+        <div class="media-container" style="text-align: center; display: flex; flex-direction: column; justify-content: center;">
+            <h3>استمع لرسالتنا الترحيبية</h3>
+            <audio controls style="margin-top: 10px;">
+                <source src="welcome.mp3" type="audio/mp3">
+                المتصفح لا يدعم تشغيل الصوت
+            </audio>
+        </div>
+    </section>
+
+    <footer>
+        <p>حقوق النشر © محل لمسة أناقة 2025</p>
+    </footer>
+</body>
+</html>
