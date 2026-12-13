@@ -1072,7 +1072,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const lines = e.target.result.split(/?
+        const lines = e.target.result.split(/
+?
 /).filter((l) => l.trim());
         let added = 0;
         lines.forEach((line, idx) => {
