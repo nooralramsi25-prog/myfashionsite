@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#b91c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>سجل المتبرعين الميداني - تصميم نورالدين الرامسي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #b91c1c;
+      --primary-dark: #991b1b;
+      --primary-light: #fef2f2;
+      --dark: #0f172a;
+      --dark-soft: #1e293b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+      color: #fff;
+      padding: 18px 16px 22px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 6px 20px rgba(185, 28, 28, 0.25);
+      position: relative;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 720px;
+      margin: 0 auto 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drop-badge {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      backdrop-filter: blur(4px);
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .settings-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .designer-badge {
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .designer-badge a {
+      color: #fff;
+      text-decoration: none;
+      direction: ltr;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 6px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Card Box */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* Stats Pills */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .stat-pill span.type {
+      color: var(--primary);
+    }
+
+    .stat-pill span.cnt {
+      color: var(--dark);
+    }
+
+    /* Blood Filter Buttons */
+    .blood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .blood-btn {
+      background: #fff;
+      border: 1.5px solid #fca5a5;
+      color: var(--primary);
+      padding: 10px 6px;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      direction: ltr;
+    }
+
+    .blood-btn.all-btn {
+      direction: rtl;
+    }
+
+    .blood-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+    }
+
+    /* Checkboxes */
+    .filters-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .compat-hint {
+      font-size: 0.8rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+      font-weight: 600;
+    }
+
+    /* Search Input */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: right;
+    }
+
+    thead {
+      background: #f8fafc;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    th {
+      padding: 10px 8px;
+      font-weight: 800;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-blood {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #fecaca;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      direction: ltr;
+    }
+
+    .status-ready {
+      display: inline-block;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+
+    .status-wait {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+
+    .phone-link {
+      color: #0369a1;
+      text-decoration: none;
+      font-weight: 700;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: none;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-donate {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .act-wa {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .act-edit {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .act-del {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-outline {
+      width: 100%;
+      background: #fff;
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+      padding: 11px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 200;
+      display: none;
+    }
+
+    .note-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-title">
+        <div class="drop-badge">🩸</div>
+        <div>
+          <h1>سجل المتبرعين الميداني</h1>
+        </div>
+      </div>
+      <button class="settings-btn" onclick="openSettings()">⚙️ الإعدادات</button>
+    </div>
+    <div class="designer-badge">
+      <span>تصميم نورالدين الرامسي</span>
+      <a id="headerPhoneLink" href="#" style="display:none;"></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navigation -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="searchTab" onclick="switchTab('searchTab', this)">البحث والجدول</button>
+      <button class="tab-btn" data-tab="addTab" onclick="switchTab('addTab', this)">إضافة / إكسل</button>
+      <button class="tab-btn" data-tab="shareTab" onclick="switchTab('shareTab', this)">دمج ومشاركة</button>
+    </div>
+
+    <!-- TAB 1: SEARCH & TABLE -->
+    <section id="searchTab" class="tab-panel active">
+      <div class="card">
+        <!-- Blood Counts Summary -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Filter Buttons (matching screenshot layout) -->
+        <div class="blood-grid" id="bloodFilterGrid">
+          <button class="blood-btn all-btn active" data-blood="ALL" onclick="selectBlood('ALL', this)">الكل</button>
+          <button class="blood-btn" data-blood="O+" onclick="selectBlood('O+', this)">O+</button>
+          <button class="blood-btn" data-blood="O-" onclick="selectBlood('O-', this)">O-</button>
+          <button class="blood-btn" data-blood="A+" onclick="selectBlood('A+', this)">A+</button>
+          <button class="blood-btn" data-blood="A-" onclick="selectBlood('A-', this)">A-</button>
+          <button class="blood-btn" data-blood="B+" onclick="selectBlood('B+', this)">B+</button>
+          <button class="blood-btn" data-blood="B-" onclick="selectBlood('B-', this)">B-</button>
+          <button class="blood-btn" data-blood="AB+" onclick="selectBlood('AB+', this)">AB+</button>
+          <button class="blood-btn" data-blood="AB-" onclick="selectBlood('AB-', this)">AB-</button>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="filters-options">
+          <label class="check-label">
+            <input type="checkbox" id="compatCheck" onchange="renderTable()" />
+            <span>إظهار الفصائل المتوافقة مع الجريح تلقائياً</span>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="readyOnlyCheck" onchange="renderTable()" />
+            <span>الجاهزون للتبرع فقط (مضى 90 يوماً)</span>
+          </label>
+        </div>
+
+        <div class="compat-hint" id="compatHint"></div>
+
+        <!-- Search Box -->
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="ابحث بالاسم، القرية، الهاتف، ملاحظة، أو الفصيلة (مثل: او +)"
+            oninput="renderTable()"
+          />
+        </div>
+
+        <!-- Results Counter -->
+        <div class="results-meta">
+          <span id="resultsCount">المعروض: 0 من إجمالي 0 متبرع</span>
+          <button onclick="resetFilters()" style="background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;">إعادة ضبط</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم والحالة</th>
+                <th>الفصيلة</th>
+                <th>القرية</th>
+                <th>الهاتف</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="donorsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADD / EXCEL -->
+    <section id="addTab" class="tab-panel">
+      <div class="card">
+        <div class="section-title" id="formTitle">إضافة متبرع جديد</div>
+        <input type="hidden" id="editDonorId" />
+        <div class="form-group">
+          <label>الاسم الكامل *</label>
+          <input type="text" id="donorName" class="form-control" placeholder="مثال: أحمد محمد علي" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>فصيلة الدم *</label>
+            <select id="donorBlood" class="form-control">
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف *</label>
+            <input type="tel" id="donorPhone" class="form-control" placeholder="77XXXXXXX" dir="ltr" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>القرية / المنطقة</label>
+            <input type="text" id="donorVillage" class="form-control" placeholder="اسم القرية أو الحي" />
+          </div>
+          <div class="form-group">
+            <label>تاريخ آخر تبرع (اختياري)</label>
+            <input type="date" id="donorLastDate" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظات إضافية</label>
+          <input type="text" id="donorNotes" class="form-control" placeholder="مثال: متاح ليلاً، فصيلة نادرة..." />
+        </div>
+        <button class="btn-primary" onclick="saveDonor()">💾 حفظ بيانات المتبرع</button>
+        <button class="btn-outline" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">إلغاء التعديل</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">الاستيراد والتصدير عبر إكسل (CSV)</div>
+        <button class="btn-secondary" onclick="exportCSV()">📥 تصدير السجل كملف إكسل (CSV)</button>
+        <div style="margin-top:12px;">
+          <label class="form-group" style="margin-bottom:6px;display:block;font-weight:700;font-size:0.86rem;">استيراد متبرعين من ملف CSV:</label>
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="form-control" onchange="importCSV(event)" />
+          <p class="note-text">يدعم الملفات بصيغة CSV بترتيب الأعمدة: الاسم، الفصيلة، القرية، الهاتف، تاريخ آخر تبرع، ملاحظات.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MERGE & SHARE -->
+    <section id="shareTab" class="tab-panel">
+      <div class="card">
+        <div class="section-title">النسخ الاحتياطي ودمج السجلات (JSON)</div>
+        <p class="note-text" style="margin-bottom:10px;">
+          يمكنك تصدير قاعدة البيانات ومشاركتها مع المنسقين الآخرين، أو دمج ملف سجل خارجي مع سجلّك الحالي دون تكرار أرقام الهواتف.
+        </p>
+        <button class="btn-primary" onclick="exportJSON()">📤 تصدير نسخة احتياطية (JSON)</button>
+        <button class="btn-secondary" onclick="shareWhatsAppSummary()">📲 مشاركة ملخص المتبرعين عبر واتساب</button>
+        <div style="margin-top:14px;">
+          <label style="display:block;font-weight:700;font-size:0.86rem;margin-bottom:6px;">دمج ملف سجل خارجي (.json):</label>
+          <input type="file" id="jsonMergeInput" accept=".json" class="form-control" onchange="mergeJSON(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">تثبيت التطبيق على الهاتف</div>
+        <p class="note-text" style="margin-bottom:10px;">
+          يتم تخزين جميع البيانات محلياً في ذاكرة الهاتف الدائمة ويعمل التطبيق بدون إنترنت بالكامل.
+        </p>
+        <button class="btn-secondary" id="installPwaBtn" onclick="triggerInstall()">📲 تثبيت التطبيق على الشاشة الرئيسية</button>
+        <button class="btn-outline" style="color:#b91c1c;border-color:#fecaca;" onclick="clearAllData()">🗑️ مسح كافة البيانات</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="section-title">إعدادات المنسق الميداني</div>
+      <div class="form-group">
+        <label>رقم هاتف المنسق (يظهر في أعلى التطبيق)</label>
+        <input type="tel" id="coordinatorPhoneInput" class="form-control" placeholder="+9677XXXXXXXX" dir="ltr" />
+      </div>
+      <div class="form-group">
+        <label>مدة الانتظار بين التبرعين (بالأيام)</label>
+        <input type="number" id="cooldownDaysInput" class="form-control" value="90" min="30" max="180" />
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      <button class="btn-outline" onclick="closeSettings()">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    const BLOOD_TYPES = ["B+", "B-", "A+", "A-", "O+", "O-", "AB+", "AB-"];
+    const STORAGE_KEY = "ramisi_donors_v1";
+    const SETTINGS_KEY = "ramisi_settings_v1";
+
+    // Blood compatibility: patient -> list of compatible donor blood types
+    const COMPATIBLE_DONORS = {
+      "O-": ["O-"],
+      "O+": ["O+", "O-"],
+      "A-": ["A-", "O-"],
+      "A+": ["A+", "A-", "O+", "O-"],
+      "B-": ["B-", "O-"],
+      "B+": ["B+", "B-", "O+", "O-"],
+      "AB-": ["AB-", "A-", "B-", "O-"],
+      "AB+": ["AB+", "AB-", "A+", "A-", "B+", "B-", "O+", "O-"]
+    };
+
+    let donors = [];
+    let settings = { phone: "", cooldownDays: 90 };
+    let selectedBlood = "ALL";
+    let deferredPrompt = null;
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) donors = JSON.parse(saved);
+        const savedSet = localStorage.getItem(SETTINGS_KEY);
+        if (savedSet) settings = { ...settings, ...JSON.parse(savedSet) };
+      } catch (e) {
+        console.error(e);
+      }
+      applySettingsUI();
+      updateStats();
+      renderTable();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+        });
+      } else {
+        showToast("افتح قائمة المتصفح (⋮) واختر 'الإضافة إلى الشاشة الرئيسية' أو 'تثبيت التطبيق'");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => {
+        t.style.display = "none";
+      }, 3000);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(donors));
+      updateStats();
+      renderTable();
+    }
+
+    function getDonorStatus(lastDateStr) {
+      if (!lastDateStr) return { ready: true, daysLeft: 0 };
+      const last = new Date(lastDateStr);
+      if (isNaN(last.getTime())) return { ready: true, daysLeft: 0 };
+      const now = new Date();
+      const diffDays = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+      const cooldown = Number(settings.cooldownDays) || 90;
+      if (diffDays >= cooldown) return { ready: true, daysLeft: 0 };
+      return { ready: false, daysLeft: cooldown - diffDays };
+    }
+
+    function updateStats() {
+      const grid = document.getElementById("statsGrid");
+      const counts = {};
+      BLOOD_TYPES.forEach((b) => (counts[b] = 0));
+      donors.forEach((d) => {
+        if (counts[d.blood] !== undefined) counts[d.blood]++;
+      });
+      grid.innerHTML = BLOOD_TYPES.map(
+        (b) => `<div class="stat-pill"><span class="cnt">${counts[b]}</span> :<span class="type">${b}</span></div>`
+      ).join("");
+    }
+
+    function selectBlood(blood, btn) {
+      selectedBlood = blood;
+      document.querySelectorAll(".blood-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable();
+    }
+
+    function normalizeArabicSearch(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/أ|إ|آ/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/او\s*\+/g, "o+")
+        .replace(/او\s*\-/g, "o-")
+        .replace(/اي\s*\+/g, "a+")
+        .replace(/اي\s*\-/g, "a-")
+        .replace(/بي\s*\+/g, "b+")
+        .replace(/بي\s*\-/g, "b-")
+        .trim();
+    }
+
+    function renderTable() {
+      const compatChecked = document.getElementById("compatCheck").checked;
+      const readyOnly = document.getElementById("readyOnlyCheck").checked;
+      const rawQuery = document.getElementById("searchInput").value;
+      const q = normalizeArabicSearch(rawQuery);
+      const hint = document.getElementById("compatHint");
+
+      let allowedBloods = null;
+      if (selectedBlood !== "ALL") {
+        if (compatChecked && COMPATIBLE_DONORS[selectedBlood]) {
+          allowedBloods = COMPATIBLE_DONORS[selectedBlood];
+          hint.style.display = "block";
+          hint.textContent = `الفصائل المتوافقة للتبرع للجريح (${selectedBlood}): ${allowedBloods.join(" ، ")}`;
+        } else {
+          allowedBloods = [selectedBlood];
+          hint.style.display = "none";
+        }
+      } else {
+        hint.style.display = "none";
+      }
+
+      const filtered = donors.filter((d) => {
+        if (allowedBloods && !allowedBloods.includes(d.blood)) return false;
+        const st = getDonorStatus(d.lastDate);
+        if (readyOnly && !st.ready) return false;
+        if (q) {
+          const hay = normalizeArabicSearch(
+            `${d.name} ${d.village} ${d.phone} ${d.notes} ${d.blood}`
+          );
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("resultsCount").textContent =
+        `المعروض: ${filtered.length} من إجمالي ${donors.length} متبرع`;
+
+      const tbody = document.getElementById("donorsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:22px;">لا توجد نتائج مطابقة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((d) => {
+          const st = getDonorStatus(d.lastDate);
+          const statusBadge = st.ready
+            ? `<div class="status-ready">جاهز للتبرع</div>`
+            : `<div class="status-wait">متبقي ${st.daysLeft} يوم</div>`;
+          const noteHtml = d.notes ? `<div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(d.notes)}</div>` : "";
+          const cleanPhone = (d.phone || "").replace(/[^0-9+]/g, "");
+          const waPhone = cleanPhone.startsWith("0") ? "967" + cleanPhone.slice(1) : cleanPhone.replace("+", "");
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:800;color:var(--dark);">${escapeHtml(d.name)}</div>
+                ${noteHtml}
+                ${statusBadge}
+              </td>
+              <td><span class="badge-blood">${escapeHtml(d.blood)}</span></td>
+              <td>${escapeHtml(d.village || "-")}</td>
+              <td><a class="phone-link" href="tel:${cleanPhone}">${escapeHtml(d.phone)}</a></td>
+              <td>
+                <div class="actions-cell">
+                  <button class="act-btn act-donate" title="تسجيل تبرع اليوم" onclick="markDonatedToday('${d.id}')">تبرع اليوم</button>
+                  <a class="act-btn act-wa" style="text-decoration:none;" target="_blank" href="https://wa.me/${waPhone}?text=${encodeURIComponent('السلام عليكم ' + d.name + '، نحتاج تبرعاً بالدم لفصيلة ' + d.blood)}">واتساب</a>
+                  <button class="act-btn act-edit" onclick="editDonor('${d.id}')">تعديل</button>
+                  <button class="act-btn act-del" onclick="deleteDonor('${d.id}')">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveDonor() {
+      const id = document.getElementById("editDonorId").value;
+      const name = document.getElementById("donorName").value.trim();
+      const blood = document.getElementById("donorBlood").value;
+      const phone = document.getElementById("donorPhone").value.trim();
+      const village = document.getElementById("donorVillage").value.trim();
+      const lastDate = document.getElementById("donorLastDate").value;
+      const notes = document.getElementById("donorNotes").value.trim();
+
+      if (!name || !phone) {
+        showToast("يرجى إدخال الاسم ورقم الهاتف على الأقل");
+        return;
+      }
+
+      if (id) {
+        const idx = donors.findIndex((x) => x.id === id);
+        if (idx !== -1) {
+          donors[idx] = { ...donors[idx], name, blood, phone, village, lastDate, notes };
+          showToast("تم تحديث بيانات المتبرع بنجاح");
+        }
+      } else {
+        donors.unshift({
+          id: "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          blood,
+          phone,
+          village,
+          lastDate,
+          notes
+        });
+        showToast("تمت إضافة المتبرع إلى السجل");
+      }
+
+      cancelEdit();
+      saveToStorage();
+      switchTab("searchTab", document.querySelector('[data-tab="searchTab"]'));
+    }
+
+    function editDonor(id) {
+      const d = donors.find((x) => x.id === id);
+      if (!d) return;
+      document.getElementById("editDonorId").value = d.id;
+      document.getElementById("donorName").value = d.name;
+      document.getElementById("donorBlood").value = d.blood;
+      document.getElementById("donorPhone").value = d.phone;
+      document.getElementById("donorVillage").value = d.village || "";
+      document.getElementById("donorLastDate").value = d.lastDate || "";
+      document.getElementById("donorNotes").value = d.notes || "";
+      document.getElementById("formTitle").textContent = "تعديل بيانات المتبرع";
+      document.getElementById("cancelEditBtn").style.display = "block";
+      switchTab("addTab", document.querySelector('[data-tab="addTab"]'));
+    }
+
+    function cancelEdit() {
+      document.getElementById("editDonorId").value = "";
+      document.getElementById("donorName").value = "";
+      document.getElementById("donorBlood").value = "O+";
+      document.getElementById("donorPhone").value = "";
+      document.getElementById("donorVillage").value = "";
+      document.getElementById("donorLastDate").value = "";
+      document.getElementById("donorNotes").value = "";
+      document.getElementById("formTitle").textContent = "إضافة متبرع جديد";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function deleteDonor(id) {
+      if (!confirm("هل أنت متأكد من حذف هذا المتبرع؟")) return;
+      donors = donors.filter((x) => x.id !== id);
+      saveToStorage();
+      showToast("تم حذف المتبرع");
+    }
+
+    function markDonatedToday(id) {
+      const idx = donors.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const today = new Date().toISOString().slice(0, 10);
+      donors[idx].lastDate = today;
+      saveToStorage();
+      showToast("تم تسجيل تبرع اليوم وتحويله لفترة الانتظار");
+    }
+
+    function resetFilters() {
+      selectedBlood = "ALL";
+      document.querySelectorAll(".blood-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelector('[data-blood="ALL"]').classList.add("active");
+      document.getElementById("compatCheck").checked = false;
+      document.getElementById("readyOnlyCheck").checked = false;
+      document.getElementById("searchInput").value = "";
+      renderTable();
+    }
+
+    // CSV Export & Import
+    function exportCSV() {
+      if (donors.length === 0) {
+        showToast("السجل فارغ حالياً");
+        return;
+      }
+      const header = ["الاسم", "الفصيلة", "القرية", "الهاتف", "تاريخ آخر تبرع", "ملاحظات"];
+      const rows = donors.map((d) =>
+        [d.name, d.blood, d.village, d.phone, d.lastDate, d.notes]
+          .map((v) => `"${String(v || "").replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const csvContent = "﻿" + [header.join(","), ...rows].join("
+");
+      downloadBlob(csvContent, "donors_ramisi.csv", "text/csv;charset=utf-8;");
+      showToast("تم تصدير ملف إكسل (CSV)");
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = e.target.result.split(/?
+/).filter((l) => l.trim());
+        let added = 0;
+        lines.forEach((line, idx) => {
+          const cols = line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+          if (idx === 0 && (cols[0].includes("الاسم") || cols[0].toLowerCase() === "name")) return;
+          if (cols.length >= 2 && cols[0]) {
+            const blood = BLOOD_TYPES.includes(cols[1].toUpperCase()) ? cols[1].toUpperCase() : "O+";
+            const phone = cols[3] || cols[2] || "";
+            const village = cols[3] ? cols[2] : "";
+            donors.push({
+              id: "imp_" + Date.now() + "_" + idx,
+              name: cols[0],
+              blood,
+              village,
+              phone,
+              lastDate: cols[4] || "",
+              notes: cols[5] || ""
+            });
+            added++;
+          }
+        });
+        saveToStorage();
+        showToast(`تم استيراد ${added} متبرع بنجاح`);
+        event.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    // JSON Export & Merge
+    function exportJSON() {
+      const payload = JSON.stringify({ designer: "نورالدين الرامسي", exportedAt: new Date().toISOString(), donors }, null, 2);
+      downloadBlob(payload, "donors_backup_ramisi.json", "application/json");
+      showToast("تم تصدير النسخة الاحتياطية JSON");
+    }
+
+    function mergeJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.donors || [];
+          const existingPhones = new Set(donors.map((d) => d.phone.replace(/\s+/g, "")));
+          let mergedCount = 0;
+          incoming.forEach((item, i) => {
+            if (!item.name || !item.phone) return;
+            const normPhone = String(item.phone).replace(/\s+/g, "");
+            if (!existingPhones.has(normPhone)) {
+              donors.push({
+                id: "mrg_" + Date.now() + "_" + i,
+                name: item.name,
+                blood: BLOOD_TYPES.includes(item.blood) ? item.blood : "O+",
+                village: item.village || "",
+                phone: item.phone,
+                lastDate: item.lastDate || "",
+                notes: item.notes || ""
+              });
+              existingPhones.add(normPhone);
+              mergedCount++;
+            }
+          });
+          saveToStorage();
+          showToast(`تم دمج ${mergedCount} متبرع جديد بدون تكرار`);
+        } catch (err) {
+          showToast("صيغة الملف غير صالحة");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function shareWhatsAppSummary() {
+      const counts = {};
+      BLOOD_TYPES.forEach((b) => (counts[b] = 0));
+      donors.forEach((d) => {
+        if (counts[d.blood] !== undefined) counts[d.blood]++;
+      });
+      const summaryLines = BLOOD_TYPES.map((b) => `• ${b}: ${counts[b]} متبرع`).join("
+");
+      const text = `🩸 *سجل المتبرعين الميداني*
+تصميم: نورالدين الرامسي
+إجمالي المسجلين: ${donors.length}
+
+${summaryLines}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllData() {
+      if (!confirm("تحذير: سيتم مسح جميع بيانات المتبرعين نهائياً. هل تريد المتابعة؟")) return;
+      donors = [];
+      saveToStorage();
+      showToast("تم مسح جميع البيانات");
+    }
+
+    // Settings
+    function openSettings() {
+      document.getElementById("coordinatorPhoneInput").value = settings.phone || "";
+      document.getElementById("cooldownDaysInput").value = settings.cooldownDays || 90;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveSettings() {
+      settings.phone = document.getElementById("coordinatorPhoneInput").value.trim();
+      settings.cooldownDays = Number(document.getElementById("cooldownDaysInput").value) || 90;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettingsUI();
+      renderTable();
+      closeSettings();
+      showToast("تم حفظ الإعدادات");
+    }
+
+    function applySettingsUI() {
+      const link = document.getElementById("headerPhoneLink");
+      if (settings.phone) {
+        link.textContent = settings.phone;
+        link.href = "tel:" + settings.phone.replace(/[^0-9+]/g, "");
+        link.style.display = "inline-block";
+      } else {
+        link.style.display = "none";
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
