@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#991B1B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="سجل المتبرعين">
+    <title>سجل المتبرعين الميداني | تصميم نورالدين الرامسي</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+    
+    <!-- الخطوط العربية: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- مكتبة SheetJS لدعم ملفات Excel الحقيقية (.xlsx, .xls, .csv) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- إعدادات Tailwind المخصصة -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        blood: {
+                            50: '#FEF2F2',
+                            100: '#FEE2E2',
+                            200: '#FECACA',
+                            500: '#EF4444',
+                            600: '#DC2626',
+                            700: '#B91C1C',
+                            800: '#991B1B',
+                            900: '#7F1D1D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input, select, textarea {
+            user-select: text;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes pulse-blood {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+        .blood-pulse {
+            animation: pulse-blood 2s infinite ease-in-out;
+        }
+        .tab-content {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col pb-16">
+
+    <!-- الهيدر الرئيسي بتصميم عصري -->
+    <header class="bg-gradient-to-bl from-blood-900 via-blood-800 to-blood-700 text-white shadow-xl rounded-b-3xl sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 pt-4 pb-5">
+            <div class="flex items-center justify-between text-xs text-blood-100 mb-2">
+                <span class="inline-flex items-center gap-1.5 bg-black/25 px-2.5 py-1 rounded-full backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    تخزين محلي آمن (يعمل بدون إنترنت)
+                </span>
+                <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>الإعدادات</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 my-1">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shadow-inner border border-white/20">
+                    <i class="fa-solid fa-droplet text-2xl text-red-300 blood-pulse"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow">
+                    سجل المتبرعين الميداني
+                </h1>
+            </div>
+
+            <div class="mt-3 flex justify-center">
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 bg-black/30 border border-white/15 px-4 py-1.5 rounded-full shadow-sm backdrop-blur-md">
+                    <i class="fa-solid fa-code text-amber-300 text-xs"></i>
+                    <span class="text-xs sm:text-sm font-bold text-amber-100">تصميم نورالدين الرامسي</span>
+                    <span id="headerPhoneDisplay" class="text-xs sm:text-sm font-extrabold text-white dir-ltr tracking-wider bg-blood-600/80 px-2 py-0.5 rounded-full hidden"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 flex-grow">
+
+        <!-- نظام التبويبات الثلاثة -->
+        <nav class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl shadow-md border border-slate-200/80 mb-4">
+            <button onclick="switchTab('search')" id="tab-btn-search" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-900 text-white shadow">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+                <span>البحث والجدول</span>
+            </button>
+            <button onclick="switchTab('add')" id="tab-btn-add" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-user-plus text-base text-blood-600"></i>
+                <span>إضافة / إكسل</span>
+            </button>
+            <button onclick="switchTab('merge')" id="tab-btn-merge" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-share-nodes text-base text-emerald-600"></i>
+                <span>دمج ومشاركة</span>
+            </button>
+        </nav>
+
+        <!-- ==================== التبويب الأول: البحث والجدول ==================== -->
+        <section id="tab-search" class="tab-content space-y-4">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                    <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-pie text-blood-600"></i>
+                        إحصائية الفصائل المسجلة
+                    </span>
+                    <span id="readyTotalBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        الجاهزون: 0
+                    </span>
+                </div>
+                <div id="statsContainer" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-center"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="grid grid-cols-3 gap-2" id="bloodFilterButtons">
+                    <button onclick="selectBloodFilter('ALL')" data-type="ALL" class="blood-filter-btn col-span-1 py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-blood-700 text-white shadow-md border-2 border-blood-700">
+                        الكل
+                    </button>
+                    <button onclick="selectBloodFilter('O+')" data-type="O+" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        O+
+                    </button>
+                    <button onclick="selectBloodFilter('O-')" data-type="O-" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        O-
+                    </button>
+                    <button onclick="selectBloodFilter('A+')" data-type="A+" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        A+
+                    </button>
+                    <button onclick="selectBloodFilter('A-')" data-type="A-" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        A-
+                    </button>
+                    <button onclick="selectBloodFilter('B+')" data-type="B+" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        B+
+                    </button>
+                    <button onclick="selectBloodFilter('B-')" data-type="B-" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        B-
+                    </button>
+                    <button onclick="selectBloodFilter('AB+')" data-type="AB+" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        AB+
+                    </button>
+                    <button onclick="selectBloodFilter('AB-')" data-type="AB-" class="blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500" dir="ltr">
+                        AB-
+                    </button>
+                </div>
+
+                <div class="pt-1 space-y-2.5 border-t border-slate-100">
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition border border-slate-200/70">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-blood-600"></i>
+                            <div>
+                                <span class="text-sm font-bold text-slate-800 block">إظهار الفصائل المتوافقة مع الجريح تلقائياً</span>
+                                <span id="compatibleHint" class="text-[11px] text-slate-500 block">اختر فصيلة الجريح أعلاه لعرض المتبرعين المتوافقين طبياً</span>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="compatibleCheck" onchange="renderDonors()" class="w-5 h-5 accent-blood-700 rounded cursor-pointer">
+                    </label>
+
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition border border-slate-200/70">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-heart-pulse text-emerald-600"></i>
+                            <div>
+                                <span class="text-sm font-bold text-slate-800 block">الجاهزون للتبرع فقط</span>
+                                <span class="text-[11px] text-slate-500 block">يستبعد من تبرع خلال آخر 90 يوماً تلقائياً</span>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="readyOnlyCheck" onchange="renderDonors()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                    </label>
+                </div>
+
+                <div class="relative">
+                    <i class="fa-solid fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="renderDonors()" placeholder="ابحث بالاسم، القرية/المنطقة، الهاتف، ملاحظة، أو الفصيلة..." class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white transition">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+                    <span id="resultsCountText">المعروض: 0 من إجمالي 0 متبرع</span>
+                    <button onclick="resetFilters()" class="text-blood-700 hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        إعادة ضبط
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-extrabold border-b border-slate-200">
+                                <th class="py-3 px-2.5">الاسم والحالة</th>
+                                <th class="py-3 px-2 text-center">الفصيلة</th>
+                                <th class="py-3 px-2">القرية / المنطقة</th>
+                                <th class="py-3 px-2 text-center">الهاتف</th>
+                                <th class="py-3 px-2 text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== التبويب الثاني: إضافة / إكسل ==================== -->
+        <section id="tab-add" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center gap-2 mb-4 pb-2.5 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-blood-50 text-blood-700 flex items-center justify-center">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800">تسجيل متبرع جديد في السجل</h2>
+                </div>
+
+                <form id="addDonorForm" onsubmit="handleAddDonor(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الرباعي أو الكامل <span class="text-red-600">*</span></label>
+                        <input type="text" id="donorName" required placeholder="مثال: أحمد محمد علي الرامسي" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">فصيلة الدم <span class="text-red-600">*</span></label>
+                            <select id="donorBlood" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold text-blood-700 focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                                <option value="O+">O+</option>
+                                <option value="O-">O- (معطي عام)</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+ (مستقبل عام)</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف (للاتصال والواتساب) <span class="text-red-600">*</span></label>
+                            <input type="tel" id="donorPhone" required placeholder="مثال: 777123456" dir="ltr" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-left focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">القرية / الحي / المنطقة <span class="text-red-600">*</span></label>
+                            <input type="text" id="donorVillage" required placeholder="مثال: المركز - وادي العين" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ آخر تبرع (اتركه فارغاً إذا كان جاهزاً)</label>
+                            <input type="date" id="donorLastDate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات إضافية (اختياري)</label>
+                        <input type="text" id="donorNotes" placeholder="مثال: متواجد ليلاً، فصيلة نادرة، لديه سيارة..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blood-600 focus:bg-white">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-blood-700 hover:bg-blood-800 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ المتبرع في السجل</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">إدارة ملفات إكسل (Excel / CSV)</h2>
+                        <p class="text-xs text-slate-500">تصدير السجل أو استيراد قوائم متبرعين جاهزة دفعة واحدة</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="exportToExcel()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>تصدير السجل إلى Excel</span>
+                    </button>
+
+                    <label class="py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>استيراد من Excel / CSV</span>
+                        <input type="file" id="excelImportInput" accept=".xlsx, .xls, .csv" onchange="importFromExcel(event)" class="hidden">
+                    </label>
+                </div>
+
+                <button onclick="downloadExcelTemplate()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl border border-slate-300 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-solid fa-download text-slate-600"></i>
+                    <span>تحميل نموذج ملف إكسل فارغ لتعبئته</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== التبويب الثالث: دمج ومشاركة ==================== -->
+        <section id="tab-merge" class="tab-content hidden space-y-4">
+            <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-block text-[11px] font-bold bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full mb-1.5">تطبيق ميداني مستقل</span>
+                        <h2 class="text-base sm:text-lg font-extrabold">تثبيت التطبيق على شاشة الهاتف</h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            يعمل التطبيق كتطبيق أندرويد كامل بدون الحاجة للإنترنت ويحفظ جميع بياناتك بأمان داخل جهازك.
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-mobile-screen-button text-2xl text-amber-400"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button id="installAppBtn" onclick="triggerPWAInstall()" class="flex-1 py-2.5 px-4 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow">
+                        <i class="fa-solid fa-download"></i>
+                        <span>تثبيت التطبيق الآن على الجهاز</span>
+                    </button>
+                </div>
+                <p id="installHintText" class="text-[11px] text-slate-400 mt-2 text-center">
+                    في حال عدم ظهور نافذة التثبيت التلقائية: افتح قائمة المتصفح (⋮) واختر "الإضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-blood-50 text-blood-700 flex items-center justify-center">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">النسخ الاحتياطي ومشاركة السجل</h2>
+                        <p class="text-xs text-slate-500">أرسل نسخة من السجل لزملائك الميدانيين عبر واتساب أو البلوتوث</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="exportBackupJSON()" class="py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-download"></i>
+                        <span>حفظ نسخة احتياطية (JSON)</span>
+                    </button>
+
+                    <button onclick="shareDatabaseFile()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>مشاركة السجل مباشرة</span>
+                    </button>
+                </div>
+
+                <button onclick="copySummaryToClipboard()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl border border-slate-300 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>نسخ ملخص إحصائية المتبرعين كنص</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                        <i class="fa-solid fa-code-merge"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">دمج سجل من جهاز آخر (بدون تكرار)</h2>
+                        <p class="text-xs text-slate-500">يقوم النظام بفحص الأسماء والأرقام تلقائياً ومنع تكرار المتبرعين</p>
+                    </div>
+                </div>
+
+                <label class="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                    <i class="fa-solid fa-folder-plus text-lg"></i>
+                    <span>اختيار ملف سجل (JSON أو Excel) للدمج</span>
+                    <input type="file" accept=".json, .xlsx, .xls, .csv" onchange="mergeDatabaseFile(event)" class="hidden">
+                </label>
+            </div>
+
+            <div class="bg-red-50/70 rounded-2xl p-4 border border-red-200 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-red-900">إدارة بيانات السجل</h3>
+                    <p class="text-[11px] text-red-700">يمكنك مسح البيانات التجريبية أو تصفير السجل بالكامل</p>
+                </div>
+                <button onclick="openConfirmClearModal()" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-sm shrink-0">
+                    مسح السجل
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="mt-8 py-4 text-center text-xs text-slate-500 border-t border-slate-200/80 bg-white">
+        <p class="font-bold text-slate-700">سجل المتبرعين الميداني &copy; <span id="currentYear"></span></p>
+        <p class="mt-0.5 text-blood-800 font-extrabold">تصميم وهندسة: نورالدين الرامسي</p>
+    </footer>
+
+    <!-- النوافذ المنبثقة -->
+    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-blood-600"></i>
+                    تعديل بيانات المتبرع
+                </h3>
+                <button onclick="closeModal('editModal')" class="text-slate-400 hover:text-slate-700 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="editDonorForm" onsubmit="saveEditedDonor(event)" class="space-y-3">
+                <input type="hidden" id="editDonorId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                    <input type="text" id="editDonorName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الفصيلة</label>
+                        <select id="editDonorBlood" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold text-blood-700">
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
+                        <input type="tel" id="editDonorPhone" required dir="ltr" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-left">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">القرية / المنطقة</label>
+                        <input type="text" id="editDonorVillage" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ آخر تبرع</label>
+                        <input type="date" id="editDonorLastDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label>
+                    <input type="text" id="editDonorNotes" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-blood-700 hover:bg-blood-800 text-white font-bold rounded-xl text-sm">حفظ التعديلات</button>
+                    <button type="button" onclick="closeModal('editModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blood-600"></i>
+                    إعدادات السجل والمنسق
+                </h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-700 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رقم التواصل الميداني (يظهر في شارة الهيدر - اختياري)</label>
+                    <input type="tel" id="coordinatorPhoneInput" placeholder="مثال: +967770000000" dir="ltr" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-left">
+                </div>
+                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900">
+                    <p class="font-bold">توقيع التطبيق الثابت:</p>
+                    <p class="mt-0.5">تصميم نورالدين الرامسي - جميع البيانات محفوظة محلياً على جهازك.</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveSettings()" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm">حفظ الإعدادات</button>
+                    <button onclick="closeModal('settingsModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
+            <div id="confirmIcon" class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h3>
+                <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button id="confirmActionBtn" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm">تأكيد</button>
+                <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold transition-all max-w-[90vw]">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- المنطق البرمجي للتطبيق -->
+    <script>
+        const STORAGE_KEY = 'blood_donors_field_registry_v1';
+        const SETTINGS_KEY = 'blood_donors_field_settings_v1';
+        const BLOOD_TYPES = ['B+', 'B-', 'A+', 'A-', 'O+', 'O-', 'AB+', 'AB-'];
+
+        const COMPATIBILITY_MAP = {
+            'O-':  ['O-'],
+            'O+':  ['O-', 'O+'],
+            'A-':  ['O-', 'A-'],
+            'A+':  ['O-', 'O+', 'A-', 'A+'],
+            'B-':  ['O-', 'B-'],
+            'B+':  ['O-', 'O+', 'B-', 'B+'],
+            'AB-': ['O-', 'A-', 'B-', 'AB-'],
+            'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
+        };
+
+        let donors = [];
+        let selectedBloodFilter = 'ALL';
+        let deferredPrompt = null;
+
+        const INITIAL_DEMO_DONORS = [
+            {
+                id: 'demo-1',
+                name: 'نورالدين الرامسي (تجريبي)',
+                bloodType: 'O+',
+                village: 'المركز - وادي العين',
+                phone: '770000001',
+                lastDonationDate: '',
+                notes: 'متاح على مدار الساعة'
+            },
+            {
+                id: 'demo-2',
+                name: 'سالم عبدالله باوزير (تجريبي)',
+                bloodType: 'O-',
+                village: 'الشرقي',
+                phone: '770000002',
+                lastDonationDate: '',
+                notes: 'فصيلة معطي عام'
+            },
+            {
+                id: 'demo-3',
+                name: 'محمد صالح الكندي (تجريبي)',
+                bloodType: 'A+',
+                village: 'الغربي',
+                phone: '770000003',
+                lastDonationDate: getDateDaysAgo(25),
+                notes: 'تبرع مؤخراً'
+            }
+        ];
+
+        function getDateDaysAgo(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            return d.toISOString().split('T')[0];
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            loadSettings();
+            loadDonors();
+            renderAll();
+            setupPWA();
+        });
+
+        // إعداد PWA عبر ملف manifest.json وتسجيل Service Worker (sw.js)
+        function setupPWA() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('./sw.js');
+                }
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    const installBtn = document.getElementById('installAppBtn');
+                    if (installBtn) {
+                        installBtn.classList.add('ring-4', 'ring-amber-300/50');
+                    }
+                });
+            } catch (err) {
+                console.warn('PWA setup note:', err);
+            }
+        }
+
+        async function triggerPWAInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('تم بدء تثبيت التطبيق على جهازك بنجاح!', 'success');
+                }
+                deferredPrompt = null;
+            } else {
+                showToast('افتح خيارات المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "الإضافة للشاشة الرئيسية"', 'info');
+            }
+        }
+
+        function loadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                const phoneEl = document.getElementById('headerPhoneDisplay');
+                const inputEl = document.getElementById('coordinatorPhoneInput');
+                if (saved.phone && saved.phone.trim() !== '') {
+                    phoneEl.textContent = saved.phone.trim();
+                    phoneEl.classList.remove('hidden');
+                    inputEl.value = saved.phone.trim();
+                } else {
+                    phoneEl.classList.add('hidden');
+                    inputEl.value = '';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function openSettingsModal() {
+            openModal('settingsModal');
+        }
+
+        function saveSettings() {
+            const phone = document.getElementById('coordinatorPhoneInput').value.trim();
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ phone }));
+            loadSettings();
+            closeModal('settingsModal');
+            showToast('تم حفظ الإعدادات بنجاح');
+        }
+
+        function loadDonors() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw === null) {
+                    donors = [...INITIAL_DEMO_DONORS];
+                    saveDonors();
+                } else {
+                    donors = JSON.parse(raw);
+                }
+            } catch (e) {
+                donors = [];
+                showToast('حدث خطأ أثناء قراءة البيانات المحلية', 'error');
+            }
+        }
+
+        function saveDonors() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(donors));
+            } catch (e) {
+                showToast('تنبيه: مساحة التخزين في المتصفح ممتلئة!', 'error');
+            }
+        }
+
+        function checkDonorReadiness(lastDonationDate) {
+            if (!lastDonationDate) {
+                return { isReady: true, daysRemaining: 0, label: 'جاهز للتبرع' };
+            }
+            const last = new Date(lastDonationDate);
+            if (isNaN(last.getTime())) {
+                return { isReady: true, daysRemaining: 0, label: 'جاهز للتبرع' };
+            }
+            const today = new Date();
+            last.setHours(0, 0, 0, 0);
+            today.setHours(0, 0, 0, 0);
+            const diffTime = today - last;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays >= 90) {
+                return { isReady: true, daysRemaining: 0, label: 'جاهز للتبرع' };
+            } else {
+                const remaining = 90 - Math.max(0, diffDays);
+                return {
+                    isReady: false,
+                    daysRemaining: remaining,
+                    label: `متبقي ${remaining} يوم`
+                };
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white', 'shadow');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow');
+
+            if (tabName === 'search') {
+                renderAll();
+            }
+        }
+
+        function renderAll() {
+            renderStats();
+            renderDonors();
+        }
+
+        function renderStats() {
+            const container = document.getElementById('statsContainer');
+            const counts = {};
+            BLOOD_TYPES.forEach(t => counts[t] = 0);
+
+            let readyCount = 0;
+            donors.forEach(d => {
+                if (counts[d.bloodType] !== undefined) {
+                    counts[d.bloodType]++;
+                }
+                if (checkDonorReadiness(d.lastDonationDate).isReady) {
+                    readyCount++;
+                }
+            });
+
+            document.getElementById('readyTotalBadge').textContent = `الجاهزون: ${readyCount} / ${donors.length}`;
+
+            container.innerHTML = BLOOD_TYPES.map(type => `
+                <div onclick="selectBloodFilter('${type}')" class="cursor-pointer rounded-xl border ${selectedBloodFilter === type ? 'border-blood-600 bg-blood-50' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'} p-1.5 transition">
+                    <div class="text-[11px] font-black text-blood-700" dir="ltr">${type}</div>
+                    <div class="text-sm font-extrabold text-slate-800">${counts[type]}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectBloodFilter(type) {
+            selectedBloodFilter = type;
+            document.querySelectorAll('.blood-filter-btn').forEach(btn => {
+                const btnType = btn.getAttribute('data-type');
+                if (btnType === type) {
+                    btn.className = 'blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-blood-700 text-white shadow-md border-2 border-blood-700';
+                } else {
+                    btn.className = 'blood-filter-btn py-2.5 px-3 rounded-xl font-extrabold text-sm transition-all bg-white text-blood-700 border-2 border-blood-200 hover:border-blood-500';
+                }
+            });
+            renderAll();
+        }
+
+        function renderDonors() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchQuery) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const useCompatible = document.getElementById('compatibleCheck').checked;
+            const readyOnly = document.getElementById('readyOnlyCheck').checked;
+            const hintEl = document.getElementById('compatibleHint');
+
+            if (useCompatible && selectedBloodFilter !== 'ALL') {
+                const allowed = COMPATIBILITY_MAP[selectedBloodFilter] || [selectedBloodFilter];
+                hintEl.innerHTML = `الجريح فصيلته <strong class="text-blood-700" dir="ltr">${selectedBloodFilter}</strong> يقبل من: <strong class="text-emerald-700" dir="ltr">${allowed.join(' , ')}</strong>`;
+            } else if (useCompatible && selectedBloodFilter === 'ALL') {
+                hintEl.textContent = 'يرجى الضغط على فصيلة الجريح من الأزرار أعلاه لتفعيل التوافق';
+            } else {
+                hintEl.textContent = 'اختر فصيلة الجريح أعلاه لعرض المتبرعين المتوافقين طبياً';
+            }
+
+            const filtered = donors.filter(donor => {
+                if (selectedBloodFilter !== 'ALL') {
+                    if (useCompatible) {
+                        const compatibleList = COMPATIBILITY_MAP[selectedBloodFilter] || [selectedBloodFilter];
+                        if (!compatibleList.includes(donor.bloodType)) return false;
+                    } else {
+                        if (donor.bloodType !== selectedBloodFilter) return false;
+                    }
+                }
+
+                const status = checkDonorReadiness(donor.lastDonationDate);
+                if (readyOnly && !status.isReady) return false;
+
+                if (searchQuery) {
+                    const haystack = `${donor.name} ${donor.village} ${donor.phone} ${donor.bloodType} ${donor.notes || ''}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+
+                return true;
+            });
+
+            document.getElementById('resultsCountText').textContent = `المعروض: ${filtered.length} من إجمالي ${donors.length} متبرع`;
+
+            const tbody = document.getElementById('donorsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 px-4 text-center text-slate-400">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                            <p class="font-bold text-sm text-slate-500">لا توجد نتائج مطابقة لخيارات البحث الحالية.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(donor => {
+                const status = checkDonorReadiness(donor.lastDonationDate);
+                const cleanPhone = String(donor.phone || '').replace(/[^0-9+]/g, '');
+                let waPhone = cleanPhone.replace(/^\+/, '');
+                if (waPhone.length === 9 && (waPhone.startsWith('7'))) {
+                    waPhone = '967' + waPhone;
+                }
+                const waMessage = encodeURIComponent(`السلام عليكم الأخ ${donor.name}، نتواصل معك من سجل المتبرعين الميداني بخصوص حاجة إنسانية عاجلة لفصيلة دمك (${donor.bloodType}).`);
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3 px-2.5 align-top">
+                            <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">${escapeHTML(donor.name)}</div>
+                            <div class="mt-1 flex flex-wrap items-center gap-1">
+                                ${status.isReady
+                                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check-circle"></i> ${status.label}</span>`
+                                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-clock"></i> ${status.label}</span>`
+                                }
+                            </div>
+                            ${donor.notes ? `<div class="text-[11px] text-slate-500 mt-1"><i class="fa-regular fa-note-sticky ml-1"></i>${escapeHTML(donor.notes)}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-2 text-center align-middle">
+                            <span class="inline-block min-w-[42px] py-1 px-2 rounded-xl bg-blood-50 text-blood-700 border border-blood-200 font-black text-xs sm:text-sm" dir="ltr">
+                                ${escapeHTML(donor.bloodType)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-2 align-middle text-xs font-semibold text-slate-700">
+                            ${escapeHTML(donor.village || '-')}
+                        </td>
+                        <td class="py-3 px-2 text-center align-middle">
+                            <div class="flex flex-col items-center gap-1.5">
+                                <a href="tel:${cleanPhone}" class="inline-flex items-center gap-1 text-xs font-extrabold text-blue-700 hover:underline dir-ltr">
+                                    <i class="fa-solid fa-phone text-[10px]"></i>
+                                    ${escapeHTML(donor.phone)}
+                                </a>
+                                <div class="flex items-center gap-1.5">
+                                    <a href="tel:${cleanPhone}" title="اتصال مباشر" class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-600 hover:text-white flex items-center justify-center transition">
+                                        <i class="fa-solid fa-phone text-xs"></i>
+                                    </a>
+                                    <a href="https://wa.me/${waPhone}?text=${waMessage}" target="_blank" rel="noopener" title="مراسلة واتساب" class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-center align-middle">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="markDonatedToday('${donor.id}')" title="تسجيل تبرع اليوم" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 transition">
+                                    <i class="fa-solid fa-hand-holding-droplet text-xs"></i>
+                                </button>
+                                <button onclick="openEditModal('${donor.id}')" title="تعديل" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeleteDonor('${donor.id}')" title="حذف" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleAddDonor(e) {
+            e.preventDefault();
+            const name = document.getElementById('donorName').value.trim();
+            const bloodType = document.getElementById('donorBlood').value;
+            const phone = document.getElementById('donorPhone').value.trim();
+            const village = document.getElementById('donorVillage').value.trim();
+            const lastDonationDate = document.getElementById('donorLastDate').value;
+            const notes = document.getElementById('donorNotes').value.trim();
+
+            if (!name || !phone || !village) {
+                showToast('يرجى تعبئة الحقول الأساسية المطلوبة', 'error');
+                return;
+            }
+
+            const newDonor = {
+                id: 'donor-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                name,
+                bloodType,
+                phone,
+                village,
+                lastDonationDate,
+                notes
+            };
+
+            donors.unshift(newDonor);
+            saveDonors();
+            document.getElementById('addDonorForm').reset();
+            showToast(`تم تسجيل المتبرع "${name}" بنجاح!`);
+            switchTab('search');
+        }
+
+        function markDonatedToday(id) {
+            const donor = donors.find(d => d.id === id);
+            if (!donor) return;
+
+            openConfirmModal(
+                'تسجيل تبرع اليوم',
+                `هل تبرع "${donor.name}" بالدم اليوم؟ سيتم تحديث حالته إلى (غير جاهز لمدة 90 يوماً).`,
+                'نعم، سجل التبرع',
+                'bg-emerald-600 hover:bg-emerald-700',
+                () => {
+                    donor.lastDonationDate = new Date().toISOString().split('T')[0];
+                    saveDonors();
+                    renderAll();
+                    showToast('تم تحديث تاريخ التبرع وحالة الجاهزية');
+                }
+            );
+        }
+
+        function openEditModal(id) {
+            const donor = donors.find(d => d.id === id);
+            if (!donor) return;
+
+            document.getElementById('editDonorId').value = donor.id;
+            document.getElementById('editDonorName').value = donor.name;
+            document.getElementById('editDonorBlood').value = donor.bloodType;
+            document.getElementById('editDonorPhone').value = donor.phone;
+            document.getElementById('editDonorVillage').value = donor.village;
+            document.getElementById('editDonorLastDate').value = donor.lastDonationDate || '';
+            document.getElementById('editDonorNotes').value = donor.notes || '';
+
+            openModal('editModal');
+        }
+
+        function saveEditedDonor(e) {
+            e.preventDefault();
+            const id = document.getElementById('editDonorId').value;
+            const index = donors.findIndex(d => d.id === id);
+            if (index === -1) return;
+
+            donors[index] = {
+                ...donors[index],
+                name: document.getElementById('editDonorName').value.trim(),
+                bloodType: document.getElementById('editDonorBlood').value,
+                phone: document.getElementById('editDonorPhone').value.trim(),
+                village: document.getElementById('editDonorVillage').value.trim(),
+                lastDonationDate: document.getElementById('editDonorLastDate').value,
+                notes: document.getElementById('editDonorNotes').value.trim()
+            };
+
+            saveDonors();
+            closeModal('editModal');
+            renderAll();
+            showToast('تم حفظ تعديلات المتبرع بنجاح');
+        }
+
+        function confirmDeleteDonor(id) {
+            const donor = donors.find(d => d.id === id);
+            if (!donor) return;
+
+            openConfirmModal(
+                'حذف متبرع من السجل',
+                `هل أنت متأكد من حذف "${donor.name}" نهائياً من السجل؟`,
+                'نعم، احذف',
+                'bg-red-600 hover:bg-red-700',
+                () => {
+                    donors = donors.filter(d => d.id !== id);
+                    saveDonors();
+                    renderAll();
+                    showToast('تم حذف المتبرع من السجل');
+                }
+            );
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderDonors();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('compatibleCheck').checked = false;
+            document.getElementById('readyOnlyCheck').checked = false;
+            selectBloodFilter('ALL');
+        }
+
+        function exportToExcel() {
+            if (donors.length === 0) {
+                showToast('السجل فارغ حالياً، لا يوجد بيانات للتصدير', 'error');
+                return;
+            }
+            try {
+                const rows = donors.map((d, idx) => ({
+                    'م': idx + 1,
+                    'الاسم الكامل': d.name,
+                    'الفصيلة': d.bloodType,
+                    'القرية / المنطقة': d.village,
+                    'رقم الهاتف': d.phone,
+                    'تاريخ آخر تبرع': d.lastDonationDate || 'جاهز',
+                    'الحالة الحالية': checkDonorReadiness(d.lastDonationDate).label,
+                    'ملاحظات': d.notes || ''
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(rows);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'المتبرعون');
+                const dateStr = new Date().toISOString().split('T')[0];
+                XLSX.writeFile(workbook, `سجل_المتبرعين_الميداني_${dateStr}.xlsx`);
+                showToast('تم تصدير ملف الإكسل بنجاح!');
+            } catch (err) {
+                showToast('حدث خطأ أثناء تصدير ملف الإكسل', 'error');
+            }
+        }
+
+        function downloadExcelTemplate() {
+            try {
+                const templateRows = [
+                    {
+                        'الاسم الكامل': 'مثال: علي أحمد سعيد',
+                        'الفصيلة': 'O+',
+                        'القرية / المنطقة': 'المركز',
+                        'رقم الهاتف': '777000000',
+                        'تاريخ آخر تبرع': '',
+                        'ملاحظات': 'متاح دائماً'
+                    }
+                ];
+                const worksheet = XLSX.utils.json_to_sheet(templateRows);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'نموذج_المتبرعين');
+                XLSX.writeFile(workbook, 'نموذج_استيراد_المتبرعين.xlsx');
+                showToast('تم تحميل نموذج الإكسل بنجاح');
+            } catch (err) {
+                showToast('تعذر تحميل النموذج', 'error');
+            }
+        }
+
+        function importFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonRows = XLSX.utils.sheet_to_json(firstSheet);
+
+                    const addedCount = processImportedRows(jsonRows);
+                    saveDonors();
+                    renderAll();
+                    showToast(`تم استيراد ودمج ${addedCount} متبرع جديد بنجاح!`);
+                    switchTab('search');
+                } catch (err) {
+                    showToast('تأكد من صحة صيغة ملف الإكسل أو CSV', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processImportedRows(rows) {
+            let addedCount = 0;
+            const validBloods = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+
+            rows.forEach(row => {
+                const name = String(row['الاسم الكامل'] || row['الاسم'] || row['name'] || '').trim();
+                let blood = String(row['الفصيلة'] || row['فصيلة الدم'] || row['bloodType'] || 'O+').trim().toUpperCase();
+                const village = String(row['القرية / المنطقة'] || row['القرية'] || row['village'] || 'غير محدد').trim();
+                const phone = String(row['رقم الهاتف'] || row['الهاتف'] || row['phone'] || '').trim();
+                let lastDate = String(row['تاريخ آخر تبرع'] || row['lastDonationDate'] || '').trim();
+                const notes = String(row['ملاحظات'] || row['notes'] || '').trim();
+
+                if (!name || !phone) return;
+                if (!validBloods.includes(blood)) blood = 'O+';
+                if (lastDate === 'جاهز' || lastDate === '-') lastDate = '';
+
+                const isDuplicate = donors.some(existing =>
+                    (existing.phone.replace(/\s+/g, '') === phone.replace(/\s+/g, '')) ||
+                    (existing.name === name && existing.bloodType === blood)
+                );
+
+                if (!isDuplicate) {
+                    donors.push({
+                        id: 'imp-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+                        name,
+                        bloodType: blood,
+                        village,
+                        phone,
+                        lastDonationDate: lastDate,
+                        notes
+                    });
+                    addedCount++;
+                }
+            });
+            return addedCount;
+        }
+
+        function exportBackupJSON() {
+            const backup = {
+                app: 'سجل المتبرعين الميداني - تصميم نورالدين الرامسي',
+                exportedAt: new Date().toISOString(),
+                count: donors.length,
+                donors: donors
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `نسخة_سجل_المتبرعين_${dateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم حفظ ملف النسخة الاحتياطية بنجاح');
+        }
+
+        async function shareDatabaseFile() {
+            const backup = {
+                app: 'سجل المتبرعين الميداني - تصميم نورالدين الرامسي',
+                exportedAt: new Date().toISOString(),
+                donors: donors
+            };
+            const dateStr = new Date().toISOString().split('T')[0];
+            const fileName = `سجل_المتبرعين_${dateStr}.json`;
+            const file = new File([JSON.stringify(backup, null, 2)], fileName, { type: 'application/json' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        title: 'سجل المتبرعين الميداني',
+                        text: `نسخة محدثة من سجل المتبرعين الميداني (${donors.length} متبرع) - تصميم نورالدين الرامسي`,
+                        files: [file]
+                    });
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        exportBackupJSON();
+                    }
+                }
+            } else {
+                exportBackupJSON();
+                showToast('تم تحميل الملف، يمكنك إرساله الآن عبر واتساب أو البلوتوث');
+            }
+        }
+
+        function mergeDatabaseFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            if (fileName.endsWith('.json')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        const list = Array.isArray(parsed) ? parsed : (parsed.donors || []);
+                        const added = processImportedRows(list);
+                        saveDonors();
+                        renderAll();
+                        showToast(`تم الدمج بنجاح! أُضيف ${added} متبرع جديد بدون تكرار.`);
+                        switchTab('search');
+                    } catch (err) {
+                        showToast('ملف JSON غير صالح', 'error');
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                importFromExcel(event);
+            }
+        }
+
+        function copySummaryToClipboard() {
+            const counts = {};
+            BLOOD_TYPES.forEach(t => counts[t] = 0);
+            let ready = 0;
+            donors.forEach(d => {
+                if (counts[d.bloodType] !== undefined) counts[d.bloodType]++;
+                if (checkDonorReadiness(d.lastDonationDate).isReady) ready++;
+            });
+
+            const text = `🩸 *إحصائية سجل المتبرعين الميداني*
+` +
+                `إجمالي المسجلين: ${donors.length} | الجاهزون حالياً: ${ready}
+` +
+                `• O+: ${counts['O+']} | O-: ${counts['O-']}
+` +
+                `• A+: ${counts['A+']} | A-: ${counts['A-']}
+` +
+                `• B+: ${counts['B+']} | B-: ${counts['B-']}
+` +
+                `• AB+: ${counts['AB+']} | AB-: ${counts['AB-']}
+` +
+                `تصميم نورالدين الرامسي`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('تم نسخ ملخص الإحصائية للحافظة!');
+        }
+
+        function openConfirmClearModal() {
+            openConfirmModal(
+                'تصفير سجل المتبرعين بالكامل',
+                'تحذير: سيتم حذف جميع المتبرعين المسجلين على هذا الجهاز. يُنصح بأخذ نسخة احتياطية قبل الحذف.',
+                'نعم، امسح الكل',
+                'bg-red-600 hover:bg-red-700',
+                () => {
+                    donors = [];
+                    saveDonors();
+                    renderAll();
+                    showToast('تم مسح جميع بيانات السجل');
+                }
+            );
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openConfirmModal(title, message, btnText, btnClass, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.textContent = btnText;
+            actionBtn.className = `flex-1 py-2.5 text-white font-bold rounded-xl text-sm ${btnClass}`;
+            actionBtn.onclick = () => {
+                closeModal('confirmModal');
+                onConfirm();
+            };
+            openModal('confirmModal');
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.textContent = message;
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400 text-base';
+            } else if (type === 'info') {
+                icon.className = 'fa-solid fa-circle-info text-amber-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            }
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
