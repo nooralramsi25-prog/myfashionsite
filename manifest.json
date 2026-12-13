@@ -1,14 +1,15 @@
 {
-  "name": "سجل المتبرعين الميداني - نورالدين الرامسي",
+  "name": "سجل المتبرعين الميداني",
   "short_name": "سجل المتبرعين",
-  "description": "تطبيق ميداني لإدارة متبرعي الدم والبحث السريع والعمل بدون إنترنت",
-  "start_url": "./",
+  "description": "سجل المتبرعين الميداني - تصميم نورالدين الرامسي",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F4F6",
-  "theme_color": "#991B1B",
+  "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
+  "background_color": "#f8fafc",
+  "theme_color": "#b91c1c",
   "icons": [
     {
       "src": "./icon-192.png",
